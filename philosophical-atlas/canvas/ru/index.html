@@ -119,16 +119,42 @@ header{padding:10px 18px 9px;align-items:center}h1{font-size:clamp(23px,2vw,30px
 .lang-group a[aria-current="page"]{color:var(--accent-ink);background:var(--accent-bg)}
 @media(max-width:1100px){.header-end{gap:10px}.header-end .numbers{display:none}}
 @media(max-width:520px){header{flex-wrap:wrap;gap:7px}.header-end{margin-left:auto}.atlas-languages{gap:8px}.atlas-languages a{padding:5px 8px}}
+
+/* Phone layout: collapse all top chrome; preserve the zoom toolbar. */
+.top-menu-toggle{display:none}
+@media (max-width:880px), (hover:none) and (pointer:coarse) and (max-height:600px){
+ body{height:100dvh}
+ .top-menu-toggle{display:flex;align-items:center;justify-content:center;position:absolute;top:8px;right:8px;z-index:75;min-width:44px;min-height:44px;padding:7px 11px;font-size:23px;line-height:1;background:var(--paper);border:1px solid var(--border);box-shadow:var(--shadow);border-radius:9px}
+ header{flex-wrap:wrap;align-items:flex-start;padding:10px 60px 10px 10px;gap:6px;flex-shrink:0}
+ header h1{font-size:clamp(18px,4.7vw,21px)}
+ header .subtitle{display:none}
+ .header-end{margin:0}
+ .toolbar,.legend{padding:7px 10px;gap:4px}
+ .search{min-width:100%;max-width:none}
+ .search input{font-size:16px}
+ .work,.work.has-side,.work.no-nav,.work.has-side.no-nav{grid-template-columns:minmax(0,1fr)}
+ .timeline-nav{display:none;position:absolute;top:0;bottom:0;left:0;width:min(230px,92vw);z-index:15;box-shadow:var(--shadow)}
+ .work.mobile-nav .timeline-nav{display:flex}
+ .side,.has-side .side{position:absolute;right:0;top:0;bottom:0;width:min(355px,92%);z-index:20;box-shadow:var(--shadow)}
+ .hint,.minimap{display:none!important}
+ .zoomtools{left:7px;bottom:9px;max-width:calc(100% - 14px);flex-wrap:wrap;gap:2px}
+ .zoomtools input{display:none}
+ .zoomtools button{min-height:35px;padding:5px 7px}
+ body.menu-collapsed>header,body.menu-collapsed>.toolbar,body.menu-collapsed>.legend,body.menu-collapsed>.status{display:none}
+ body.menu-collapsed .top-menu-toggle{font-size:13px;font-weight:650}
+ body.menu-collapsed .side,body.menu-collapsed .registry{padding-top:60px}
+}
 </style>
 <link rel="alternate" hreflang="ru" href="../ru/">
 <link rel="alternate" hreflang="en" href="../en/">
 </head>
 <body>
-<header>
+<button type="button" id="topMenuToggle" class="top-menu-toggle" aria-controls="canvasHeader canvasToolbar legend" aria-expanded="true" aria-label="Свернуть меню">⌃</button>
+<header id="canvasHeader">
 <div><div class="eyebrow">История философии</div><h1>Атлас философских влияний</h1><p class="subtitle">От Античности до середины XX века · школы, рецепция и полемика</p></div>
 <div class="header-end"><div class="numbers" id="numbers"></div><nav class="atlas-languages" aria-label="Язык атласа"><a href="../../ru/" class="varia-home" title="Philosophical Atlas">Atlas</a><span class="lang-group"><a href="../ru/" hreflang="ru" lang="ru" title="Русский" aria-current="page">RU</a><a href="../en/" hreflang="en" lang="en" title="English" id="otherLanguage">EN</a></span></nav></div>
 </header>
-<nav class="toolbar" aria-label="Инструменты атласа">
+<nav class="toolbar" id="canvasToolbar" aria-label="Инструменты атласа">
 <button id="navBtn" title="Показать или скрыть хронологию">Хронология</button>
 <div class="seg" role="group" aria-label="Режим"><button id="mapBtn" class="active">Карта</button><button id="listBtn">Реестр</button></div>
 <div class="search"><input type="search" id="search" placeholder="Найти философа или школу…" aria-label="Поиск философа или школы" autocomplete="off"><div class="results" id="results"></div></div>
@@ -175,6 +201,7 @@ const palette=[
 ];
 const eraColors=Object.fromEntries(eras.map((e,i)=>[e.id,palette[i]]));
 const state={mode:"map",expanded:new Set(["natural","eleatic","plural"]),selected:null,selectedEdge:null,route:null,types:new Set(Object.keys(types)),enabledEras:new Set(eras.map(e=>e.id)),scope:"key",topic:"all",scale:.8,tx:0,ty:0,theme:"light",positions:{},groupPos:{},eraPos:{},width:6200,height:5000,registryQuery:"",registryLimit:100,registryKind:"edges",sideMode:null,sideData:null,arrange:false,offsets:{},semantic:false,focused:false,contextScope:"key",focusNodes:new Set(),routeIds:new Set(),relatedGroups:new Set(),activeEdgeIds:new Set()};
+const mobileLayout=()=>matchMedia("(max-width:880px), (hover:none) and (pointer:coarse) and (max-height:600px)").matches;
 const viewport=$("viewport"),stage=$("stage"),shell=$("shell"),svg=$("edgesSvg");
 const X0=500,GW=840,COL=1120,NC=5,HEAD=116,SW=350,NW=270,NH=106,STEP=300,ROWGAP=340,SECTIONGAP=390;
 const INITIAL_EXPANDED=["natural","eleatic","plural"];
@@ -521,7 +548,7 @@ function renderReadableLabels(){
  const layer=$("readableItems"),leaders=$("readableLeaders"),w=viewport.clientWidth,h=viewport.clientHeight;
  if(state.mode!=="map"||state.scale>=READABLE_AT||w<70||h<50){layer.replaceChildren();leaders.replaceChildren();state.readablePlaced=[];return}
  const vp=viewport.getBoundingClientRect(),reserved=[];
- for(const el of [shell.querySelector(".hint"),shell.querySelector(".zoomtools"),$("mini")]){
+ for(const el of [shell.querySelector(".hint"),shell.querySelector(".zoomtools"),$("mini"),$("topMenuToggle")]){
   if(!el)continue;const r=el.getBoundingClientRect();
   if(!r.width||!r.height||r.width>w||r.height>h||r.width===w&&r.height===h)continue;
   reserved.push({x:r.left-vp.left,y:r.top-vp.top,w:r.width,h:r.height})
@@ -759,7 +786,7 @@ $("search").oninput=ev=>showSuggestions(ev.target.value);$("search").onfocus=()=
 document.addEventListener("click",ev=>{if(!ev.target.closest(".search"))$("results").classList.remove("open")});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){if($("modal").classList.contains("open"))closeModal();else if(selectionExists())clearSelection()}});
 $("modal").onclick=ev=>{if(ev.target===$("modal"))closeModal()};
-$("navBtn").onclick=()=>{if(window.innerWidth<=760)$("work").classList.toggle("mobile-nav");else $("work").classList.toggle("no-nav")};
+$("navBtn").onclick=()=>{if(mobileLayout())$("work").classList.toggle("mobile-nav");else $("work").classList.toggle("no-nav")};
 $("mapBtn").onclick=()=>setMode("map");$("listBtn").onclick=()=>setMode("registry");
 $("scope").onchange=ev=>{state.scope=ev.target.value;rememberContext();state.route=null;state.selectedEdge=null;if(state.sideMode==="route"){state.sideMode=null;$("work").classList.remove("has-side")}if((state.scope==="selected"||state.scope==="genealogy")&&!state.selected){$("search").focus();showSuggestions("")}refreshGraph();if(state.mode==="registry")renderRegistry()};
 $("topic").onchange=ev=>{state.topic=ev.target.value;refreshGraph();refreshSide();if(state.mode==="registry")renderRegistry()};
@@ -796,6 +823,19 @@ otherLanguage.addEventListener("click",updateLanguageLink);
 const requested=new URLSearchParams(window.location?.search||"");
 if(requested.has("relation")&&Object.hasOwn(byEdge,requested.get("relation")))inspectEdge(Number(requested.get("relation")),true);
 else if(requested.has("focus")&&Object.hasOwn(byId,requested.get("focus")))selectNode(requested.get("focus"),true);
+
+
+function setTopMenu(collapsed,remember=true){
+ const toggle=$("topMenuToggle"),width=viewport.clientWidth,height=viewport.clientHeight;
+ document.body.classList.toggle("menu-collapsed",collapsed);
+ const label=collapsed?'Показать меню':'Свернуть меню';
+ toggle.setAttribute("aria-expanded",String(!collapsed));toggle.setAttribute("aria-label",label);toggle.title=label;toggle.textContent=collapsed?'☰ Меню':"⌃";
+ if(collapsed&&mobileLayout()){$("work").classList.remove("mobile-nav");$("search").blur();$("results").classList.remove("open")}
+ if(remember)try{sessionStorage.setItem("atlasMenuCollapsed",collapsed?"1":"0")}catch(_){}
+ if(state.mode==="map"){state.tx+=(viewport.clientWidth-width)/2;state.ty+=(viewport.clientHeight-height)/2;applyScale()}
+}
+$("topMenuToggle").onclick=()=>setTopMenu(!document.body.classList.contains("menu-collapsed"));
+try{if(sessionStorage.getItem("atlasMenuCollapsed")==="1")setTopMenu(true,false)}catch(_){}
 
 new ResizeObserver(()=>{if(state.mode==="map")applyScale()}).observe(viewport);
 

@@ -10,3 +10,30 @@
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 .mobile-left{display:block}.left.desktop-closed{display:none}.timeline-scroll{scroll-behavior:auto}.graph-node .node-text:hover{background:transparent!important}.graph-node .node-text:focus-visible{outline-offset:1px}
 @media(max-width:880px){.left.desktop-closed.mobile-open{display:block}}
+
+/* Mobile reading / map mode: no chrome other than the floating restore button. */
+#app{position:relative}
+.top-menu-toggle{display:none}
+@media (max-width:880px), (hover:none) and (pointer:coarse) and (max-height:600px){
+ #app{height:100dvh}
+ .top-menu-toggle{display:flex;align-items:center;justify-content:center;position:absolute;top:8px;right:8px;z-index:75;min-width:44px;min-height:44px;padding:7px 11px;font-size:23px;line-height:1;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:9px}
+ .header{padding:10px 60px 10px 10px;flex-wrap:wrap;gap:6px;flex-shrink:0}
+ .header h1{font-size:clamp(18px,4.7vw,21px)}
+ .header .subtitle{display:none}
+ .header-links{gap:4px}
+ .tabs{flex-wrap:wrap;gap:3px;padding:7px 10px}
+ .tabs .search-wrap{order:10;min-width:100%;max-width:none}
+ .tabs .spacer{display:none}
+ .search-wrap input{font-size:16px}
+ .search-pop{max-height:min(360px,42dvh)}
+ .left{position:absolute;left:0;top:0;bottom:0;z-index:40;width:min(235px,92vw);display:none;box-shadow:var(--shadow)}
+ .left.mobile-open,.left.desktop-closed.mobile-open{display:block}
+ .right{position:absolute;right:0;top:0;bottom:0;z-index:35;width:min(355px,92vw);box-shadow:var(--shadow)}
+ .mini,.graph-caption,.graph-hint{display:none!important}
+ .graph-tools{left:8px;bottom:9px;max-width:calc(100% - 16px);flex-wrap:wrap;gap:2px}
+ .graph-tools button{min-height:36px;padding:5px 7px}
+ #app.menu-collapsed>.header,#app.menu-collapsed>.tabs,#app.menu-collapsed>.footer,#app.menu-collapsed #viewbar,#app.menu-collapsed #extra{display:none}
+ #app.menu-collapsed .top-menu-toggle{font-size:13px;font-weight:650}
+ #app.menu-collapsed .right{padding-top:60px}
+ #app.menu-collapsed .timeline-intro{padding-right:86px}
+}

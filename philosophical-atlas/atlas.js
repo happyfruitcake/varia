@@ -1,5 +1,6 @@
 "use strict";
 const L=document.documentElement.lang==="ru"?"ru":"en",T=(r,e)=>L==="ru"?r:e,other=L==="ru"?"en":"ru";
+const mobileLayout=()=>matchMedia("(max-width:880px), (hover:none) and (pointer:coarse) and (max-height:600px)").matches;
 const $=id=>document.getElementById(id), E=(s)=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])), norm=s=>String(s??"").toLowerCase().replace(/ё/g,"е").normalize("NFD").replace(/[\u0300-\u036f]/g,""), loc=v=>typeof v==="object"&&v!==null?v[L]:v;
 const palette=[["#dce8f5","#6489b0","#304b6a"],["#d3e2f5","#5678a8","#2b4267"],["#cee6e9","#5f959e","#294d59"],["#dceadd","#6e9a80","#2c4b42"],["#e4ddf2","#9582bc","#463c65"],["#e9dec8","#aa9167","#554a36"],["#f0e2d0","#b08a66","#594331"],["#e2ddcb","#97916c","#484735"],["#e8e8cb","#a6a16c","#4e5036"],["#cddfcf","#749b7b","#324d3b"],["#f2e0c8","#bc9562","#594530"],["#d8dcee","#828bb6","#414765"],["#ebd8dd","#ac8290","#563d4a"],["#d4e5f0","#6998b7","#2f4d65"],["#d0e9e5","#649b92","#284e4c"]];
 const types={D:{name:T("Влияние / рецепция","Influence / reception"),color:["#277761","#87d0b1"],dash:"",desc:T("Документированное или предполагаемое чтение, ученичество, рецепция. Не означает полного согласия.","Reading, teaching or intellectual reception as represented in the corpus. Does not imply complete agreement.")},M:{name:T("Опосредованное влияние","Mediated influence"),color:["#326da8","#90bdf4"],dash:"9 5",desc:T("Передача через посредников или исторически связанную традицию.","Transmission through intermediaries or a historically connected tradition.")},P:{name:T("Спор / критика","Debate / critique"),color:["#ae5755","#f3a5a0"],dash:"8 3 2 3",desc:T("Стрелка идёт от предмета критики к критикующему автору.","The arrow points from the source under discussion to its critic.")},R:{name:T("Идейная параллель","Conceptual parallel"),color:["#80768f","#c6bfd7"],dash:"2 5",desc:T("Сходство без утверждения исторического влияния; связь ненаправленная.","Similarity without an assertion of historical influence; undirected.")}};
@@ -28,14 +29,25 @@ function init(raw){
  for(const id of (p.get("expanded")||"").split(","))if(N[id])st.expanded.add(id);
  if(p.has("relation")&&Object.hasOwn(ByE,p.get("relation"))){st.edge=Number(p.get("relation"));st.panel={kind:"edge",id:st.edge};if(!p.has("mode")){st.view="focus";st.focus=ByE[st.edge].source}}
  document.documentElement.dataset.theme=st.theme;
- $("app").innerHTML=`<header class="header"><div><h1>${T("Атлас философских влияний","Atlas of Philosophical Influences")}</h1><p class="subtitle">${T("От Античности до середины XX века","From antiquity to the mid-20th century")} · ${D.nodes.length} ${T("фигур и традиций","figures and traditions")} · ${D.edges.length} ${T("связей","relationships")}</p></div><div class="header-links"><a href="../../" class="home">Varia</a><button id="theme" title="${T("Цветовая тема","Color theme")}" aria-label="${T("Цветовая тема","Color theme")}">${st.theme==="dark"?"☀":"☾"}</button><button id="help" title="${T("Справка","Help")}" aria-label="${T("Справка","Help")}">?</button><div class="lang"><a href="../ru/" lang="ru" hreflang="ru" class="${L==="ru"?"active":""}" ${L==="ru"?'aria-current="page"':'id="switchLang"'}>RU</a><a href="../en/" lang="en" hreflang="en" class="${L==="en"?"active":""}" ${L==="en"?'aria-current="page"':'id="switchLang"'}>EN</a></div></div></header>
- <nav class="tabs" aria-label="${T("Режимы работы","Views")}"><button class="mobile-left" id="toggleLeft" aria-label="${T("Показать навигацию","Show navigation")}">☰</button>${[["timeline",T("Хронология","Timeline")],["focus",T("Философ","Philosopher")],["topic",T("Проблематика","Topics")],["research",T("Исследование связей","Research")]].map(([k,v])=>'<button data-view="'+k+'">'+v+'</button>').join("")}<a id="canvasLink" class="canvas-link" href="../canvas/${L}/">${T("Большое полотно ↗","Full canvas ↗")}</a><div class="search-wrap"><input id="search" type="search" autocomplete="off" placeholder="${T("Философ, школа, понятие…","Philosopher, school, concept…")}" aria-label="${T("Поиск по атласу","Search atlas")}"><div id="searchPop" class="search-pop"></div></div></nav>
+ $("app").innerHTML=`<button type="button" class="top-menu-toggle" id="topMenuToggle" aria-controls="atlasHeader atlasTabs viewbar extra" aria-expanded="true" aria-label="${T("Свернуть меню","Hide menu")}">⌃</button><header class="header" id="atlasHeader"><div><h1>${T("Атлас философских влияний","Atlas of Philosophical Influences")}</h1><p class="subtitle">${T("От Античности до середины XX века","From antiquity to the mid-20th century")} · ${D.nodes.length} ${T("фигур и традиций","figures and traditions")} · ${D.edges.length} ${T("связей","relationships")}</p></div><div class="header-links"><a href="../../" class="home">Varia</a><button id="theme" title="${T("Цветовая тема","Color theme")}" aria-label="${T("Цветовая тема","Color theme")}">${st.theme==="dark"?"☀":"☾"}</button><button id="help" title="${T("Справка","Help")}" aria-label="${T("Справка","Help")}">?</button><div class="lang"><a href="../ru/" lang="ru" hreflang="ru" class="${L==="ru"?"active":""}" ${L==="ru"?'aria-current="page"':'id="switchLang"'}>RU</a><a href="../en/" lang="en" hreflang="en" class="${L==="en"?"active":""}" ${L==="en"?'aria-current="page"':'id="switchLang"'}>EN</a></div></div></header>
+ <nav class="tabs" id="atlasTabs" aria-label="${T("Режимы работы","Views")}"><button class="mobile-left" id="toggleLeft" aria-label="${T("Показать навигацию","Show navigation")}">☰</button>${[["timeline",T("Хронология","Timeline")],["focus",T("Философ","Philosopher")],["topic",T("Проблематика","Topics")],["research",T("Исследование связей","Research")]].map(([k,v])=>'<button data-view="'+k+'">'+v+'</button>').join("")}<a id="canvasLink" class="canvas-link" href="../canvas/${L}/">${T("Большое полотно ↗","Full canvas ↗")}</a><div class="search-wrap"><input id="search" type="search" autocomplete="off" placeholder="${T("Философ, школа, понятие…","Philosopher, school, concept…")}" aria-label="${T("Поиск по атласу","Search atlas")}"><div id="searchPop" class="search-pop"></div></div></nav>
  <div class="work"><aside class="left" id="left"></aside><main class="main"><div class="viewbar" id="viewbar"></div><div id="extra"></div><section class="main-body" id="body"></section></main><aside id="right" class="right" aria-live="polite"></aside></div><footer class="footer" id="status"></footer><dialog class="dialog" id="dialog"></dialog>`;
- bind();render(true);if(st.school)jumpGroup(st.school);
+ bind();try{if(sessionStorage.getItem("atlasMenuCollapsed")==="1")setTopMenu(true,false)}catch(_){}render(true);if(st.school)jumpGroup(st.school);
+}
+function setTopMenu(collapsed,remember=true){
+ const app=$("app"),toggle=$("topMenuToggle"),graph=$("graph"),width=graph?.clientWidth||0,height=graph?.clientHeight||0;
+ app.classList.toggle("menu-collapsed",collapsed);
+ toggle.setAttribute("aria-expanded",String(!collapsed));
+ const label=collapsed?T("Показать меню","Show menu"):T("Свернуть меню","Hide menu");
+ toggle.setAttribute("aria-label",label);toggle.title=label;toggle.textContent=collapsed?T("☰ Меню","☰ Menu"):"⌃";
+ if(collapsed&&mobileLayout()){$("left").classList.remove("mobile-open");$("searchPop").classList.remove("open");$("search").blur()}
+ if(remember)try{sessionStorage.setItem("atlasMenuCollapsed",collapsed?"1":"0")}catch(_){}
+ if(st.graph&&graph){st.graph.camera.x+=(graph.clientWidth-width)/2;st.graph.camera.y+=(graph.clientHeight-height)/2;drawScreen()}else if(st.view==="timeline")scheduleOverlay();
 }
 function bind(){
+ $("topMenuToggle").onclick=()=>setTopMenu(!$("app").classList.contains("menu-collapsed"));
  document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));
- $("toggleLeft").onclick=()=>{if(innerWidth<=880)$("left").classList.toggle("mobile-open");else $("left").classList.toggle("desktop-closed");requestAnimationFrame(()=>st.graph?drawScreen():scheduleOverlay())};
+ $("toggleLeft").onclick=()=>{if(mobileLayout())$("left").classList.toggle("mobile-open");else $("left").classList.toggle("desktop-closed");requestAnimationFrame(()=>st.graph?drawScreen():scheduleOverlay())};
  $("theme").onclick=()=>{st.theme=st.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=st.theme;try{localStorage.setItem("philosophyAtlasTheme",st.theme)}catch(_){}$("theme").textContent=st.theme==="dark"?"☀":"☾";render(false)};
  $("help").onclick=showHelp;
  $("search").oninput=()=>$("searchPop").classList.add("open")||suggest();
@@ -75,17 +87,17 @@ function syncURL(){
 }
 function setView(view){
  if(!["timeline","focus","topic","research"].includes(view))return;st.view=view;st.edge=null;st.panel=null;st.resultView="graph";st.school=null;
- if(view==="focus")st.panel={kind:"node",id:st.focus};render(true);
+ if(view==="focus"&&!mobileLayout())st.panel={kind:"node",id:st.focus};render(true);
 }
 function snapshot(){return {focus:st.focus,expanded:[...st.expanded],pins:[...st.pins]}}
 function chooseFocus(id){
  if(!N[id])return;
  if(st.view==="focus"&&st.focus!==id){st.back.push(snapshot());st.forward=[];st.expanded.clear()}
  else if(st.view!=="focus")st.expanded.clear();
- st.focus=id;st.view="focus";st.edge=null;st.panel={kind:"node",id};st.school=null;st.resultView="graph";$("left").classList.remove("mobile-open");render(true);
+ st.focus=id;st.view="focus";st.edge=null;st.panel=mobileLayout()?null:{kind:"node",id};st.school=null;st.resultView="graph";$("left").classList.remove("mobile-open");render(true);
 }
 function navFocus(delta){
- const from=delta<0?st.back:st.forward,to=delta<0?st.forward:st.back;if(!from.length)return;to.push(snapshot());const s=from.pop();st.focus=s.focus;st.expanded=new Set(s.expanded);st.pins=new Set(s.pins);st.panel={kind:"node",id:st.focus};st.edge=null;render(true)
+ const from=delta<0?st.back:st.forward,to=delta<0?st.forward:st.back;if(!from.length)return;to.push(snapshot());const s=from.pop();st.focus=s.focus;st.expanded=new Set(s.expanded);st.pins=new Set(s.pins);st.panel=mobileLayout()?null:{kind:"node",id:st.focus};st.edge=null;render(true)
 }
 function clearSelection(){
  st.panel=null;st.edge=null;st.school=null;st.hover=null;
@@ -400,7 +412,7 @@ function drawArrowheads(rects){
  }
 }
 function drawMini(){
- const g=st.graph,svg=$("miniSvg"),el=$("graph");if(!g||!svg)return;const w=128,h=87,s=Math.min((w-8)/g.layout.width,(h-8)/g.layout.height),ox=(w-g.layout.width*s)/2,oy=(h-g.layout.height*s)/2;g.mini={s,ox,oy};
+ const g=st.graph,svg=$("miniSvg"),el=$("graph");if(!g||!svg||mobileLayout())return;const w=128,h=87,s=Math.min((w-8)/g.layout.width,(h-8)/g.layout.height),ox=(w-g.layout.width*s)/2,oy=(h-g.layout.height*s)/2;g.mini={s,ox,oy};
  const {x,y,z}=g.camera;svg.innerHTML="";for(const p of Object.values(g.layout.pos)){const col=palette[EraIndex[p.era]][1];svg.append(sv("rect",{x:ox+p.x*s,y:oy+p.y*s,width:Math.max(1,p.w*s),height:Math.max(1,p.h*s),rx:1,fill:col,opacity:.8}))}
  svg.append(sv("rect",{x:ox-x/z*s,y:oy-y/z*s,width:el.clientWidth/z*s,height:el.clientHeight/z*s,fill:"none",stroke:st.theme==="dark"?"#f7faff":"#244f79","stroke-width":1.1,rx:1}));
 }
